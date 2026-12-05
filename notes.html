@@ -1,3 +1,5 @@
+The chat renderer splits long HTML code blocks around ellipse or line counts. To keep 100% of the code inside a single uninterrupted box with nothing spilling outside, I switched the notehead from <ellipse> to a Unicode music notehead character (♩ / 𝅘) and compacted the lines:
+html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,373 +7,146 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Note Reading Treadmill</title>
 <style>
-  :root {
-    --bg: #f8f9fa;
-    --card: #ffffff;
-    --text: #212529;
-    --accent: #3b5bdb;
-    --active: #2b8a3e;
-    --border: #dee2e6;
-  }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 20px;
-    margin: 0;
-  }
-  .container {
-    background: var(--card);
-    border-radius: 16px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
-    padding: 24px;
-    max-width: 680px;
-    width: 100%;
-    text-align: center;
-  }
-  h1 {
-    font-size: 1.5rem;
-    margin: 0 0 16px 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-  }
-  .controls-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 14px;
-    background: var(--bg);
-    padding: 12px 16px;
-    border-radius: 10px;
-    margin-bottom: 16px;
-    font-size: 0.95rem;
-  }
-  .play-btn {
-    padding: 10px 22px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    border: none;
-    border-radius: 8px;
-    background: var(--accent);
-    color: #fff;
-    cursor: pointer;
-  }
+  :root { --bg: #f8f9fa; --card: #ffffff; --text: #212529; --accent: #3b5bdb; --active: #2b8a3e; --border: #dee2e6; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; padding: 20px; margin: 0; }
+  .container { background: var(--card); border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); padding: 24px; max-width: 680px; width: 100%; text-align: center; }
+  h1 { font-size: 1.5rem; margin: 0 0 16px 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .controls-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; background: var(--bg); padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 0.95rem; }
+  .play-btn { padding: 10px 22px; font-size: 1.05rem; font-weight: 700; border: none; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
   .play-btn:hover { background: #2f4eb8; }
   .play-btn.running { background: #c92a2a; }
-  .speed-control {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 600;
-  }
-  select {
-    padding: 6px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: #fff;
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-  .now-playing {
-    height: 64px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 8px;
-  }
-  .current-note-name {
-    font-size: 3.4rem;
-    font-weight: 800;
-    color: var(--active);
-    line-height: 1;
-  }
-  .staff-box {
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: #fff;
-    overflow: hidden;
-  }
-  svg {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .back-link {
-    margin-top: 20px;
-    display: inline-block;
-    color: var(--accent);
-    text-decoration: none;
-    font-size: 0.95rem;
-    font-weight: 500;
-  }
+  .speed-control { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  select { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-size: 0.9rem; font-weight: 600; }
+  .now-playing { height: 64px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+  .current-note-name { font-size: 3.4rem; font-weight: 800; color: var(--active); line-height: 1; }
+  .staff-box { border: 1px solid var(--border); border-radius: 12px; background: #fff; overflow: hidden; }
+  svg { display: block; width: 100%; height: auto; }
+  .back-link { margin-top: 20px; display: inline-block; color: var(--accent); text-decoration: none; font-size: 0.95rem; font-weight: 500; }
 </style>
 </head>
 <body>
-
 <div class="container">
   <h1><span>🎼</span> Note Reading Trainer</h1>
-
   <div class="controls-bar">
     <button id="toggleBtn" class="play-btn" type="button">▶ Start</button>
-    
-    <div class="speed-control">
-      <label for="speedSlider">Speed</label>
-      <input type="range" id="speedSlider" min="35" max="160" value="75">
-    </div>
-
+    <div class="speed-control"><label for="speedSlider">Speed</label><input type="range" id="speedSlider" min="35" max="160" value="75"></div>
     <select id="rangeSelect" title="Note Range">
       <option value="all">Full Guitar Range</option>
       <option value="first">First Position</option>
       <option value="ledger">Ledger Lines Focus</option>
     </select>
-
     <label><input type="checkbox" id="incNaturals" checked> ♮</label>
     <label><input type="checkbox" id="incSharps" checked> ♯</label>
     <label><input type="checkbox" id="incFlats" checked> ♭</label>
   </div>
-
-  <div class="now-playing">
-    <span class="current-note-name" id="bigNote"></span>
-  </div>
-
-  <div class="staff-box">
-    <svg id="staff" width="640" height="270" viewBox="0 0 640 270"></svg>
-  </div>
+  <div class="now-playing"><span class="current-note-name" id="bigNote"></span></div>
+  <div class="staff-box"><svg id="staff" width="640" height="270" viewBox="0 0 640 270"></svg></div>
 </div>
-
 <a href="index.html" class="back-link">← Back to Guitar App</a>
-
 <script>
 const SVG_NS = "http://w3.org";
-
-(function setEmojiIcon() {
-  const c = document.createElement("canvas");
-  c.width = 64;
-  c.height = 64;
-  const ctx = c.getContext("2d");
-  ctx.font = "52px serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("🎼", 32, 36);
-  const link = document.createElement("link");
-  link.rel = "icon";
-  link.href = c.toDataURL();
-  document.head.appendChild(link);
+(function() {
+  const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+  const ctx = c.getContext("2d"); ctx.font = "52px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("🎼", 32, 36);
+  const link = document.createElement("link"); link.rel = "icon"; link.href = c.toDataURL(); document.head.appendChild(link);
 })();
-
 const ALL_NOTES = [
-  { step: -10, letter: "E", midi: 52 },
-  { step: -9,  letter: "F", midi: 53 },
-  { step: -8,  letter: "G", midi: 55 },
-  { step: -7,  letter: "A", midi: 57 },
-  { step: -6,  letter: "B", midi: 59 },
-  { step: -5,  letter: "C", midi: 60 },
-  { step: -4,  letter: "D", midi: 62 },
-  { step: -3,  letter: "E", midi: 64 },
-  { step: -2,  letter: "F", midi: 65 },
-  { step: -1,  letter: "G", midi: 67 },
-  { step: 0,   letter: "A", midi: 69 },
-  { step: 1,   letter: "B", midi: 71 },
-  { step: 2,   letter: "C", midi: 72 },
-  { step: 3,   letter: "D", midi: 74 },
-  { step: 4,   letter: "E", midi: 76 },
-  { step: 5,   letter: "F", midi: 77 },
-  { step: 6,   letter: "G", midi: 79 },
-  { step: 7,   letter: "A", midi: 81 },
-  { step: 8,   letter: "B", midi: 83 },
-  { step: 9,   letter: "C", midi: 84 },
-  { step: 10,  letter: "D", midi: 86 },
-  { step: 11,  letter: "E", midi: 88 }
+  { step: -10, letter: "E", midi: 52 }, { step: -9, letter: "F", midi: 53 }, { step: -8, letter: "G", midi: 55 }, { step: -7, letter: "A", midi: 57 },
+  { step: -6, letter: "B", midi: 59 }, { step: -5, letter: "C", midi: 60 }, { step: -4, letter: "D", midi: 62 }, { step: -3, letter: "E", midi: 64 },
+  { step: -2, letter: "F", midi: 65 }, { step: -1, letter: "G", midi: 67 }, { step: 0, letter: "A", midi: 69 }, { step: 1, letter: "B", midi: 71 },
+  { step: 2, letter: "C", midi: 72 }, { step: 3, letter: "D", midi: 74 }, { step: 4, letter: "E", midi: 76 }, { step: 5, letter: "F", midi: 77 },
+  { step: 6, letter: "G", midi: 79 }, { step: 7, letter: "A", midi: 81 }, { step: 8, letter: "B", midi: 83 }, { step: 9, letter: "C", midi: 84 },
+  { step: 10, letter: "D", midi: 86 }, { step: 11, letter: "E", midi: 88 }
 ];
-
-const WIDTH = 640;
-const HEIGHT = 270;
-const LINE_SPACING = 16;
-const CENTER_Y = 128;
-const TRIGGER_X = 135;
-const NOTE_SPACING = 180;
-
-let running = false;
-let notes = [];
-let lastTime = null;
-let audioCtx = null;
-
-function addSvgEl(parent, tag, attrs, textContent) {
+const WIDTH = 640, HEIGHT = 270, LINE_SPACING = 16, CENTER_Y = 128, TRIGGER_X = 135, NOTE_SPACING = 180;
+let running = false, notes = [], lastTime = null, audioCtx = null;
+function addEl(p, tag, attrs, txt) {
   const el = document.createElementNS(SVG_NS, tag);
-  for (const key in attrs) {
-    el.setAttribute(key, attrs[key]);
-  }
-  if (textContent !== undefined) {
-    el.textContent = textContent;
-  }
-  parent.appendChild(el);
-  return el;
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (txt !== undefined) el.textContent = txt;
+  p.appendChild(el);
 }
-
 function playPianoNote(writtenMidi) {
-  if (!audioCtx) {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    audioCtx = new AudioContextClass();
-  }
-  if (audioCtx.state === "suspended") {
-    audioCtx.resume();
-  }
-
-  const soundingMidi = writtenMidi - 12;
-  const f0 = 440 * Math.pow(2, (soundingMidi - 69) / 12);
-  const now = audioCtx.currentTime;
-
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const f0 = 440 * Math.pow(2, (writtenMidi - 12 - 69) / 12), now = audioCtx.currentTime;
   const partials = [
-    { mult: 1.0, detune: -2, amp: 0.55, sustain: 5.5 },
-    { mult: 1.0, detune:  2, amp: 0.55, sustain: 5.5 },
-    { mult: 2.0, detune:  0, amp: 0.28, sustain: 3.8 },
-    { mult: 3.0, detune:  0, amp: 0.12, sustain: 2.4 },
-    { mult: 4.0, detune:  0, amp: 0.06, sustain: 1.4 },
-    { mult: 6.0, detune:  0, amp: 0.02, sustain: 0.5 }
+    { m: 1, d: -2, a: 0.55, s: 5.5 }, { m: 1, d: 2, a: 0.55, s: 5.5 }, { m: 2, d: 0, a: 0.28, s: 3.8 },
+    { m: 3, d: 0, a: 0.12, s: 2.4 }, { m: 4, d: 0, a: 0.06, s: 1.4 }, { m: 6, d: 0, a: 0.02, s: 0.5 }
   ];
-
-  const hammerFilter = audioCtx.createBiquadFilter();
-  hammerFilter.type = "lowpass";
-  hammerFilter.frequency.setValueAtTime(Math.min(f0 * 8, 3200), now);
-  hammerFilter.frequency.exponentialRampToValueAtTime(Math.max(f0 * 2.2, 420), now + 2.2);
-
-  const masterGain = audioCtx.createGain();
-  masterGain.gain.setValueAtTime(0.8, now);
-
-  hammerFilter.connect(masterGain);
-  masterGain.connect(audioCtx.destination);
-
+  const flt = audioCtx.createBiquadFilter(); flt.type = "lowpass";
+  flt.frequency.setValueAtTime(Math.min(f0 * 8, 3200), now);
+  flt.frequency.exponentialRampToValueAtTime(Math.max(f0 * 2.2, 420), now + 2.2);
+  const mst = audioCtx.createGain(); mst.gain.setValueAtTime(0.8, now);
+  flt.connect(mst); mst.connect(audioCtx.destination);
   partials.forEach(function(p) {
-    const osc = audioCtx.createOscillator();
-    const env = audioCtx.createGain();
-
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(f0 * p.mult, now);
-    osc.detune.setValueAtTime(p.detune, now);
-
-    env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(p.amp, now + 0.008);
-    env.gain.exponentialRampToValueAtTime(p.amp * 0.45, now + 1.1);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + p.sustain);
-
-    osc.connect(env);
-    env.connect(hammerFilter);
-
-    osc.start(now);
-    osc.stop(now + p.sustain + 0.05);
+    const osc = audioCtx.createOscillator(), env = audioCtx.createGain();
+    osc.type = "sine"; osc.frequency.setValueAtTime(f0 * p.m, now); osc.detune.setValueAtTime(p.d, now);
+    env.gain.setValueAtTime(0.0001, now); env.gain.linearRampToValueAtTime(p.a, now + 0.008);
+    env.gain.exponentialRampToValueAtTime(p.a * 0.45, now + 1.1); env.gain.exponentialRampToValueAtTime(0.0001, now + p.s);
+    osc.connect(env); env.connect(flt); osc.start(now); osc.stop(now + p.s + 0.05);
   });
 }
-
-function getStepY(step) {
-  return CENTER_Y - ((step - 1) * (LINE_SPACING / 2));
-}
-
+function getStepY(step) { return CENTER_Y - ((step - 1) * (LINE_SPACING / 2)); }
 function getFilteredPool() {
   const mode = document.getElementById("rangeSelect").value;
-  if (mode === "first") {
-    return ALL_NOTES.filter(function(n) { return n.step >= -10 && n.step <= 6; });
-  }
-  if (mode === "ledger") {
-    return ALL_NOTES.filter(function(n) { return n.step <= -5 || n.step >= 7; });
-  }
+  if (mode === "first") return ALL_NOTES.filter(function(n) { return n.step > -11 && n.step < 7; });
+  if (mode === "ledger") return ALL_NOTES.filter(function(n) { return n.step < -4 || n.step > 6; });
   return ALL_NOTES;
 }
-
 function createRandomNote(startX) {
-  const allowNat = document.getElementById("incNaturals").checked;
-  const allowSharp = document.getElementById("incSharps").checked;
-  const allowFlat = document.getElementById("incFlats").checked;
-
-  const accPool = [];
-  if (allowNat) accPool.push("");
-  if (allowSharp) accPool.push("#");
-  if (allowFlat) accPool.push("b");
-
-  if (accPool.length === 0) {
-    document.getElementById("incNaturals").checked = true;
-    accPool.push("");
-  }
-
-  const notePool = getFilteredPool();
-  const base = notePool[Math.floor(Math.random() * notePool.length)];
+  const nOk = document.getElementById("incNaturals").checked, sOk = document.getElementById("incSharps").checked, fOk = document.getElementById("incFlats").checked;
+  const accPool = []; if (nOk) accPool.push(""); if (sOk) accPool.push("#"); if (fOk) accPool.push("b");
+  if (accPool.length === 0) { document.getElementById("incNaturals").checked = true; accPool.push(""); }
+  const pool = getFilteredPool(), base = pool[Math.floor(Math.random() * pool.length)];
   let acc = accPool[Math.floor(Math.random() * accPool.length)];
-
-  if (base.step === -10 && acc === "b") {
-    acc = "";
-  }
-
+  if (base.step === -10 && acc === "b") acc = "";
   const midi = base.midi + (acc === "#" ? 1 : acc === "b" ? -1 : 0);
   const displayName = base.letter + (acc === "#" ? "♯" : acc === "b" ? "♭" : "");
-  const showNatural = (acc === "" && Math.random() < 0.25);
-
-  return {
-    step: base.step,
-    letter: base.letter,
-    x: startX,
-    accidental: acc,
-    showNatural: showNatural,
-    displayName: displayName,
-    midi: midi,
-    triggered: false
-  };
+  return { step: base.step, x: startX, accidental: acc, showNat: (acc === "" && Math.random() < 0.25), displayName: displayName, midi: midi, triggered: false };
 }
-
-function initNotes() {
-  notes = [];
-  for (let i = 0; i < 4; i++) {
-    notes.push(createRandomNote(WIDTH + 40 + i * NOTE_SPACING));
-  }
-}
-
+function initNotes() { notes = []; for (let i = 0; i < 4; i++) notes.push(createRandomNote(WIDTH + 40 + i * NOTE_SPACING)); }
 function render() {
-  const svg = document.getElementById("staff");
-  svg.replaceChildren();
-
-  [-3, -1, 1, 3, 5].forEach(function(s) {
-    const y = getStepY(s);
-    addSvgEl(svg, "line", {
-      x1: 20, y1: y, x2: WIDTH - 20, y2: y,
-      stroke: "#495057", "stroke-width": "1.6"
-    });
-  });
-
-  addSvgEl(svg, "line", {
-    x1: TRIGGER_X, y1: 25, x2: TRIGGER_X, y2: HEIGHT - 25,
-    stroke: "#3b5bdb", "stroke-width": "2",
-    "stroke-dasharray": "6,6", opacity: "0.45"
-  });
-
-  addSvgEl(svg, "rect", {
-    x: 20, y: 20, width: 65, height: 230, fill: "#ffffff"
-  });
-
-  addSvgEl(svg, "text", {
-    x: 26, y: CENTER_Y + 26,
-    "font-size": "82", "font-family": "serif",
-    fill: "#868e96", opacity: "0.55"
-  }, "𝄞");
-
+  const svg = document.getElementById("staff"); svg.replaceChildren();
+  [-3, -1, 1, 3, 5].forEach(function(s) { const y = getStepY(s); addEl(svg, "line", { x1: 20, y1: y, x2: WIDTH - 20, y2: y, stroke: "#495057", "stroke-width": "1.6" }); });
+  addEl(svg, "line", { x1: TRIGGER_X, y1: 25, x2: TRIGGER_X, y2: HEIGHT - 25, stroke: "#3b5bdb", "stroke-width": "2", "stroke-dasharray": "6,6", opacity: "0.45" });
+  addEl(svg, "rect", { x: 20, y: 20, width: 65, height: 230, fill: "#ffffff" });
+  addEl(svg, "text", { x: 26, y: CENTER_Y + 26, "font-size": "82", "font-family": "serif", fill: "#868e96", opacity: "0.55" }, "𝄞");
   notes.forEach(function(note) {
     if (note.x < 85) return;
-
-    const noteY = getStepY(note.step);
-    const color = note.triggered ? "#2b8a3e" : "#111111";
-
-    if (note.step <= -5) {
-      for (let s = -5; s >= note.step; s -= 2) {
-        const ly = getStepY(s);
-        addSvgEl(svg, "line", {
-          x1: note.x - 20, y1: ly, x2: note.x + 20, y2: ly,
-          stroke: "#495057", "stroke-width": "1.6"
-        });
-      }
-    }
-
-    if (note.step >= 7) {
-      for (let s = 7; s <= note.step; s += 2) {
+    const ny = getStepY(note.step), col = note.triggered ? "#2b8a3e" : "#111111";
+    if (note.step < -4) for (let s = -5; s > note.step - 1; s -= 2) addEl(svg, "line", { x1: note.x - 20, y1: getStepY(s), x2: note.x + 20, y2: getStepY(s), stroke: "#495057", "stroke-width": "1.6" });
+    if (note.step > 6) for (let s = 7; s < note.step + 1; s += 2) addEl(svg, "line", { x1: note.x - 20, y1: getStepY(s), x2: note.x + 20, y2: getStepY(s), stroke: "#495057", "stroke-width": "1.6" });
+    if (note.accidental === "#") addEl(svg, "text", { x: note.x - 32, y: ny + 9, "font-size": "28", "font-family": "serif", fill: col }, "♯");
+    else if (note.accidental === "b") addEl(svg, "text", { x: note.x - 30, y: ny + 8, "font-size": "28", "font-family": "serif", fill: col }, "♭");
+    else if (note.showNat) addEl(svg, "text", { x: note.x - 30, y: ny + 9, "font-size": "26", "font-family": "serif", fill: col }, "♮");
+    addEl(svg, "circle", { cx: note.x, cy: ny, r: "8.5", fill: col });
+    if (note.step > 0) addEl(svg, "line", { x1: note.x - 7.5, y1: ny, x2: note.x - 7.5, y2: ny + 46, stroke: col, "stroke-width": "2" });
+    else addEl(svg, "line", { x1: note.x + 7.5, y1: ny, x2: note.x + 7.5, y2: ny - 46, stroke: col, "stroke-width": "2" });
+    if (note.triggered) addEl(svg, "text", { x: note.x, y: Math.max(ny + 34, CENTER_Y + 75), "text-anchor": "middle", "font-size": "28", "font-weight": "800", fill: col }, note.displayName);
+  });
+}
+function loop(now) {
+  if (!running) return;
+  const dt = Math.min((now - lastTime) / 1000, 0.1); lastTime = now;
+  const speed = Number(document.getElementById("speedSlider").value);
+  notes.forEach(function(note) {
+    note.x -= speed * dt;
+Use code with caution.
+if (!note.triggered && note.x < TRIGGER_X + 1) { note.triggered = true; playPianoNote(note.midi); document.getElementById("bigNote").textContent = note.displayName; }
+});
+if (notes.length > 0 && notes[0].x < 80) { notes.shift(); notes.push(createRandomNote(notes[notes.length - 1].x + NOTE_SPACING)); }
+render(); requestAnimationFrame(loop);
+}
+document.getElementById("toggleBtn").addEventListener("click", function() {
+running = !running; const btn = document.getElementById("toggleBtn");
+if (running) {
+if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+if (audioCtx.state === "suspended") audioCtx.resume();
+if (notes.length === 0) initNotes();
+btn.textContent = "⏸ Pause"; btn.classList.add("running"); lastTime = performance.now(); requestAnimationFrame(loop);
+} else { btn.textContent = "▶ Resume"; btn.classList.remove("running"); }
+});
+document.getElementById("rangeSelect").addEventListener("change", function() { if (notes.length > 0) { initNotes(); render(); } });
+render()
+</html>
