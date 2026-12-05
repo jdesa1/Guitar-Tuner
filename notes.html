@@ -1,4 +1,3 @@
-html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -150,7 +149,6 @@ html
 <a href="index.html" class="back-link">← Back to Guitar App</a>
 
 <script>
-// Classical guitar written range: E3 (step -10) to E6 (step 11)
 const ALL_NOTES = [
   { step: -10, letter: 'E', midi: 52 },
   { step: -9,  letter: 'F', midi: 53 },
@@ -188,7 +186,6 @@ let notes = [];
 let lastTime = null;
 let audioCtx = null;
 
-// Clean, warm acoustic piano voice with long sustain
 function playPianoNote(writtenMidi) {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -197,12 +194,10 @@ function playPianoNote(writtenMidi) {
     audioCtx.resume();
   }
 
-  // Classical guitar sounds 1 octave lower than written treble clef
   const soundingMidi = writtenMidi - 12;
   const f0 = 440 * Math.pow(2, (soundingMidi - 69) / 12);
   const now = audioCtx.currentTime;
 
-  // Piano string partials with long pedal-held sustain
   const partials = [
     { mult: 1.0, detune: -2, amp: 0.55, sustain: 5.5 },
     { mult: 1.0, detune:  2, amp: 0.55, sustain: 5.5 },
@@ -329,58 +324,49 @@ function render() {
   const svg = document.getElementById('staff');
   let html = '';
 
-  // 5 Clean Staff Lines
   [-3, -1, 1, 3, 5].forEach(s => {
     const y = getStepY(s);
     html += `<line x1="20" y1="${y}" x2="${WIDTH - 20}" y2="${y}" stroke="#495057" stroke-width="1.6" />`;
   });
 
-  // Subtle Vertical Trigger Line
   html += `<line x1="${TRIGGER_X}" y1="25" x2="${TRIGGER_X}" y2="${HEIGHT - 25}" stroke="#3b5bdb" stroke-width="2" stroke-dasharray="6,6" opacity="0.45" />`;
 
-  // Subtle Treble Clef
   html += `<rect x="20" y="20" width="65" height="230" fill="#ffffff" />`;
   html += `<text x="26" y="${CENTER_Y + 26}" font-size="82" font-family="serif" fill="#868e96" opacity="0.55">𝄞</text>`;
 
-  // Scrolling Notes
   notes.forEach(note => {
     if (note.x < 85) return;
 
     const noteY = getStepY(note.step);
     const color = note.triggered ? '#2b8a3e' : '#111111';
 
-    // Ledger lines below staff
     if (note.step <= -5) {
       for (let s = -5; s >= note.step; s -= 2) {
         const ly = getStepY(s);
+        html += `<line x1="${note.x - 20}" y1="${ly}" x2="${note.x + 20}" y2="${ly}" stroke="#495057" stroke-width="1.6" />`;
+      }
+    }
+    if (note.step >= 7) {
+      for (let s = 7; s <= note.step; s += 2) {
+        const ly = getStepY(s);
+        html += `<line x1="${note.x - 20}" y1="${ly}" x2="${note.x + 20}" y2="${ly}" stroke="#495057" stroke-width="1.6" />`;
+      }
+    }
+
+    if (note.accidental === '#') {
 Use code with caution.
-html += <line x1="${note.x - 20}" y1="${ly}" x2="${note.x + 20}" y2="${ly}" stroke="#495057" stroke-width="1.6" />;
-}
-}
-// Ledger lines above staff
-if (note.step >= 7) {
-for (let s = 7; s <= note.step; s += 2) {
-const ly = getStepY(s);
-html += <line x1="${note.x - 20}" y1="${ly}" x2="${note.x + 20}" y2="${ly}" stroke="#495057" stroke-width="1.6" />;
-}
-}
-// Accidentals
-if (note.accidental === '#') {
 html += <text x="${note.x - 32}" y="${noteY + 9}" font-size="28" font-family="serif" fill="${color}">♯</text>;
 } else if (note.accidental === 'b') {
 html += <text x="${note.x - 30}" y="${noteY + 8}" font-size="28" font-family="serif" fill="${color}">♭</text>;
 } else if (note.showNatural) {
 html += <text x="${note.x - 30}" y="${noteY + 9}" font-size="26" font-family="serif" fill="${color}">♮</text>;
 }
-// Notehead
 html += <ellipse cx="${note.x}" cy="${noteY}" rx="10.5" ry="7.5" transform="rotate(-15 ${note.x} ${noteY})" fill="${color}" />;
-// Stem
 if (note.step >= 1) {
 html += <line x1="${note.x - 9.5}" y1="${noteY}" x2="${note.x - 9.5}" y2="${noteY + 46}" stroke="${color}" stroke-width="2" />;
 } else {
 html += <line x1="${note.x + 9.5}" y1="${noteY}" x2="${note.x + 9.5}" y2="${noteY - 46}" stroke="${color}" stroke-width="2" />;
 }
-// Large Note Name under the note once it crosses the line
 if (note.triggered) {
 const labelY = Math.max(noteY + 34, CENTER_Y + 75);
 html += <text x="${note.x}" y="${labelY}" text-anchor="middle" font-size="28" font-weight="800" fill="${color}">${note.displayName}</text>;
@@ -410,3 +396,11 @@ render();
 requestAnimationFrame(loop);
 }
 render();
+
+
+
+<FollowUp>
+Once you replace the code and refresh, let me know if:
+* **The notes scroll and play properly** when you click **▶ Start**
+* **You'd like to add a link to `notes.html`** inside your first guitar app (`index.html`)
+</FollowUp>
